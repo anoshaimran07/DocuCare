@@ -5,6 +5,7 @@ import android.content.Context;
 import com.docucare.app.data.DocuCareDatabase;
 import com.docucare.app.data.PrefsManager;
 import com.docucare.app.model.Document;
+import com.docucare.app.model.HistoryRecord;
 import com.docucare.app.notify.NotificationService;
 import com.docucare.app.util.FileUtils;
 
@@ -86,5 +87,10 @@ public class DocumentController {
             if (Document.EXPIRED.equals(d.getStatus())) counts[2]++;
         }
         return counts;
+    }
+
+    /** FR10: renewal history of one document. The UI asks the controller, not the database. */
+    public List<HistoryRecord> getHistory(long docId) {
+        return db.getHistory(docId);
     }
 }

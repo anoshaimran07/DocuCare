@@ -21,7 +21,7 @@ import androidx.appcompat.app.AlertDialog;
 
 import com.docucare.app.R;
 import com.docucare.app.controller.DocumentController;
-import com.docucare.app.data.DocuCareDatabase;
+
 import com.docucare.app.model.Document;
 import com.docucare.app.model.HistoryRecord;
 import com.docucare.app.model.IdentityDocument;
@@ -167,7 +167,7 @@ public class DocumentDetailActivity extends BaseActivity {
     /** FR10 renewal history — TextViews created in code and added to a LinearLayout. */
     private void showHistory() {
         historyContainer.removeAllViews();
-        List<HistoryRecord> history = DocuCareDatabase.getInstance(this).getHistory(docId);
+        List<HistoryRecord> history = controller.getHistory(docId);
         if (history.isEmpty()) {
             TextView none = new TextView(this);
             none.setText(R.string.no_history);
