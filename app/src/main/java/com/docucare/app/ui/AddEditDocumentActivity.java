@@ -56,6 +56,8 @@ public class AddEditDocumentActivity extends BaseActivity {
     private static final String STATE_EXPIRY = "expiry";
     private static final String STATE_FILE = "file";
     private static final int DEFAULT_REMINDER_POS = 2; // "30 days before"
+    /** Optional "last four digits" field must be exactly 4 digits. */
+    private static final String LAST_FOUR_PATTERN = "\\d{4}";
 
     private DocumentController controller;
     private ReminderController reminderController;
@@ -365,39 +367,74 @@ public class AddEditDocumentActivity extends BaseActivity {
     // Save
     // ------------------------------------------------------------------
 
+
     /** submitForm() from the class diagram: validate -> build Document -> save. */
     private void submitForm() {
-        boolean ok = true;
+        if (!validateForm()) {
+            return;
+        }
+        Document doc = buildDocument();
+        int reminderDays = reminderValues[spReminder.getSelectedItemPosition()];
+        if (controller.saveDocument(doc, reminderDays)) {
+            onDocumentSaved();
+        }
+    }
+
+    /** Checks every field and shows all errors at once. True only if the form is valid. */
+    private boolean validateForm() {
+        clearFieldErrors();
+        boolean ok = validateTitle();
+        ok &= isWarranty() ? validateWarrantyFields() : validateIdentityFields();
+        ok &= validateDates();
+        return ok;
+    }
+
+    private void clearFieldErrors() {
         tilTitle.setError(null);
         tilLastFour.setError(null);
         tilProduct.setError(null);
+    }
 
+    private boolean validateTitle() {
         if (text(etTitle).isEmpty()) {
             tilTitle.setError(getString(R.string.err_title));
-            ok = false;
+            return false;
         }
-        if (isWarranty()) {
-            if (text(etProduct).isEmpty()) {
-                tilProduct.setError(getString(R.string.err_product));
-                ok = false;
-            }
-        } else {
-            String last4 = text(etLastFour);
-            if (!last4.isEmpty() && !last4.matches("\\d{4}")) {
-                tilLastFour.setError(getString(R.string.err_last_four));
-                ok = false;
-            }
+        return true;
+    }
+
+    private boolean validateWarrantyFields() {
+        if (text(etProduct).isEmpty()) {
+            tilProduct.setError(getString(R.string.err_product));
+            return false;
         }
-        // FR3
+        return true;
+    }
+
+    private boolean validateIdentityFields() {
+        String last4 = text(etLastFour);
+        if (!last4.isEmpty() && !last4.matches(LAST_FOUR_PATTERN)) {
+            tilLastFour.setError(getString(R.string.err_last_four));
+            return false;
+        }
+        return true;
+    }
+
+    /** FR3: both dates picked and expiry after issue. */
+    private boolean validateDates() {
         if (issueDate == 0 || expiryDate == 0) {
             showDateError(R.string.err_dates_missing);
-            ok = false;
-        } else if (!controller.validate(issueDate, expiryDate)) {
-            showDateError(R.string.err_dates_order);
-            ok = false;
+            return false;
         }
-        if (!ok) return;
+        if (!controller.validate(issueDate, expiryDate)) {
+            showDateError(R.string.err_dates_order);
+            return false;
+        }
+        return true;
+    }
 
+    /** Copies the form fields into the right Document subclass (Factory). */
+    private Document buildDocument() {
         Document doc = Document.newOfType(types[spType.getSelectedItemPosition()]);
         doc.setDocId(editingDocId);
         doc.setTitle(text(etTitle));
@@ -412,17 +449,17 @@ public class AddEditDocumentActivity extends BaseActivity {
             ((Warranty) doc).setProductName(text(etProduct));
             ((Warranty) doc).setShopName(text(etShop));
         }
+        return doc;
+    }
 
-        int reminderDays = reminderValues[spReminder.getSelectedItemPosition()];
-        if (controller.saveDocument(doc, reminderDays)) {
-            if (originalFilePath != null && !originalFilePath.equals(filePath)) {
-                FileUtils.deleteQuietly(originalFilePath); // old scan replaced or removed
-            }
-            saved = true;
-            prefs.clearDraft();
-            Toast.makeText(this, R.string.saved, Toast.LENGTH_SHORT).show();
-            finish();
+    private void onDocumentSaved() {
+        if (originalFilePath != null && !originalFilePath.equals(filePath)) {
+            FileUtils.deleteQuietly(originalFilePath); // old scan replaced or removed
         }
+        saved = true;
+        prefs.clearDraft();
+        Toast.makeText(this, R.string.saved, Toast.LENGTH_SHORT).show();
+        finish();
     }
 
     private void showDateError(int msg) {
