@@ -16,6 +16,8 @@ public class LoginController {
 
     public static final int MAX_ATTEMPTS = 3;
     private static final long LOCK_MS = 30_000; // 30 seconds
+    /** A valid PIN is exactly four digits. */
+    public static final String PIN_PATTERN = "\\d{4}";
 
     private final PrefsManager prefs;
     private final User user;
@@ -73,7 +75,9 @@ public class LoginController {
     }
 
     public boolean changePin(String oldPin, String newPin) {
-        if (!user.verifyPin(oldPin) || newPin == null || !newPin.matches("\\d{4}")) return false;
+        if (!user.verifyPin(oldPin) || newPin == null || !newPin.matches(PIN_PATTERN)) {
+            return false;
+        }
         prefs.savePin(newPin);
         return true;
     }

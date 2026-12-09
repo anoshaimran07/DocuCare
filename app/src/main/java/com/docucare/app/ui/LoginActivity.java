@@ -41,6 +41,8 @@ public class LoginActivity extends BaseActivity {
     private static final String STATE_MODE = "mode";
     private static final String STATE_ENTERED = "entered";
     private static final String STATE_FIRST_PIN = "first_pin";
+    /** Milliseconds in one second (countdown tick + seconds conversion). */
+    private static final long MS_PER_SECOND = 1000L;
 
     private LoginController controller;
     private boolean unlockOnly;
@@ -202,10 +204,10 @@ public class LoginActivity extends BaseActivity {
     private void startLockCountdown() {
         setKeypadEnabled(false);
         if (lockTimer != null) lockTimer.cancel();
-        lockTimer = new CountDownTimer(controller.lockMillisLeft(), 1000) {
+        lockTimer = new CountDownTimer(controller.lockMillisLeft(), MS_PER_SECOND) {
             @Override
             public void onTick(long millisLeft) {
-                showMessage(getString(R.string.pin_locked, (int) (millisLeft / 1000) + 1));
+                showMessage(getString(R.string.pin_locked, (int) (millisLeft / MS_PER_SECOND) + 1));
             }
 
             @Override

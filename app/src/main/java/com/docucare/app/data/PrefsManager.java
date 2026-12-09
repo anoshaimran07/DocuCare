@@ -36,6 +36,11 @@ public class PrefsManager {
     private static final String KEY_REMINDER_MIN = "reminder_minute";
     private static final String KEY_DARK = "dark_mode";
 
+    /** Default "expiring soon" window shown before the user changes it. */
+    public static final int DEFAULT_SOON_WINDOW_DAYS = 30;
+    /** Default hour (24h clock) for the daily reminder check. */
+    public static final int DEFAULT_REMINDER_HOUR = 9;
+
     // Draft keys
     private static final String D_EXISTS = "draft_exists";
     private static final String D_TYPE = "draft_type";
@@ -110,10 +115,10 @@ public class PrefsManager {
     public boolean isAutoLock() { return sp.getBoolean(KEY_AUTO_LOCK, true); }
     public void setAutoLock(boolean on) { sp.edit().putBoolean(KEY_AUTO_LOCK, on).apply(); }
 
-    public int getSoonWindow() { return sp.getInt(KEY_SOON_WINDOW, 30); }
+    public int getSoonWindow() { return sp.getInt(KEY_SOON_WINDOW, DEFAULT_SOON_WINDOW_DAYS); }
     public void setSoonWindow(int days) { sp.edit().putInt(KEY_SOON_WINDOW, days).apply(); }
 
-    public int getReminderHour() { return sp.getInt(KEY_REMINDER_HOUR, 9); }
+    public int getReminderHour() { return sp.getInt(KEY_REMINDER_HOUR, DEFAULT_REMINDER_HOUR); }
     public int getReminderMinute() { return sp.getInt(KEY_REMINDER_MIN, 0); }
     public void setReminderTime(int hour, int minute) {
         sp.edit().putInt(KEY_REMINDER_HOUR, hour).putInt(KEY_REMINDER_MIN, minute).apply();
