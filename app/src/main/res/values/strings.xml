@@ -1,0 +1,119 @@
+<resources>
+    <string name="app_name">DocuCare</string>
+    <string name="tagline">Never miss an expiry date again</string>
+    <string name="share_label">Save to DocuCare</string>
+
+    <string name="title_add_document">Add Document</string>
+    <string name="title_edit_document">Edit Document</string>
+    <string name="title_details">Document Details</string>
+    <string name="title_renewal">Renewal Checklist</string>
+    <string name="title_settings">Settings</string>
+
+    <!-- Login -->
+    <string name="pin_enter">Enter your 4-digit PIN</string>
+    <string name="pin_create">Create a 4-digit PIN</string>
+    <string name="pin_confirm">Confirm your PIN</string>
+    <string name="pin_mismatch">PINs did not match. Try again.</string>
+    <string name="pin_wrong">Wrong PIN. %1$d attempt(s) left.</string>
+    <string name="pin_locked">Too many wrong attempts.\nTry again in %1$d s</string>
+    <string name="your_name">Your name</string>
+    <string name="name_required">Please enter your name first</string>
+
+    <!-- Main -->
+    <string name="greeting">Hi, %1$s 👋</string>
+    <string name="search_hint">Search documents…</string>
+    <string name="total">Total</string>
+    <string name="expiring_soon">Expiring Soon</string>
+    <string name="expired">Expired</string>
+    <string name="empty_title">No documents yet</string>
+    <string name="empty_body">Tap + to add your CNIC, passport, license or a warranty.</string>
+    <string name="empty_search">Nothing matches your search.</string>
+    <string name="filter_all">All</string>
+    <string name="filter_active">Active</string>
+    <string name="filter_soon">Expiring</string>
+    <string name="filter_expired">Expired</string>
+    <string name="filter_renewal">Renewing</string>
+    <string name="menu_settings">Settings</string>
+    <string name="menu_lock">Lock now</string>
+
+    <!-- Form -->
+    <string name="doc_type">Document type</string>
+    <string name="doc_title">Title (e.g. My CNIC)</string>
+    <string name="last_four">Last 4 digits of number (optional)</string>
+    <string name="privacy_note">For your safety DocuCare only stores the last 4 digits.</string>
+    <string name="product_name">Product name</string>
+    <string name="shop_name">Shop name</string>
+    <string name="issue_date">Issue / purchase date</string>
+    <string name="expiry_date">Expiry date</string>
+    <string name="pick_date">Pick a date</string>
+    <string name="remind_me">Remind me</string>
+    <string name="notes">Notes (optional)</string>
+    <string name="attach_scan">Attach scanned copy</string>
+    <string name="change_scan">Change scanned copy</string>
+    <string name="remove">Remove</string>
+    <string name="no_scan">No scanned copy attached</string>
+    <string name="save">Save Document</string>
+    <string name="save_short">Save</string>
+    <string name="err_title">Title is required</string>
+    <string name="err_dates_missing">Please pick both dates</string>
+    <string name="err_dates_order">Expiry date must be after issue date</string>
+    <string name="err_last_four">Enter exactly 4 digits</string>
+    <string name="err_product">Product name is required</string>
+    <string name="saved">Document saved</string>
+    <string name="draft_restored">Unsaved draft restored</string>
+    <string name="discard">Discard</string>
+    <string name="file_copy_failed">Could not attach that file</string>
+    <string name="file_attached_shared">Scanned copy received from share</string>
+
+    <!-- Detail -->
+    <string name="open_scan">Open scan</string>
+    <string name="share">Share</string>
+    <string name="add_to_calendar">Add to calendar</string>
+    <string name="start_renewal">Start renewal</string>
+    <string name="continue_renewal">Continue renewal</string>
+    <string name="history">Renewal history</string>
+    <string name="no_history">No renewals yet.</string>
+    <string name="edit">Edit</string>
+    <string name="delete">Delete</string>
+    <string name="delete_confirm_title">Delete this document?</string>
+    <string name="delete_confirm_body">Its reminders, renewals and history will also be deleted.</string>
+    <string name="cancel">Cancel</string>
+    <string name="no_app_found">No app found to handle this</string>
+    <string name="deleted">Document deleted</string>
+
+    <!-- Renewal -->
+    <string name="add_item_hint">Add your own item…</string>
+    <string name="add">Add</string>
+    <string name="complete_renewal">Complete renewal</string>
+    <string name="cancel_renewal">Cancel renewal</string>
+    <string name="pick_new_expiry">Pick the NEW expiry date</string>
+    <string name="err_new_expiry">New expiry must be after the old one</string>
+    <string name="renewal_incomplete_title">Some items are not collected</string>
+    <string name="renewal_incomplete_body">Do you still want to complete the renewal?</string>
+    <string name="yes_continue">Yes, continue</string>
+    <string name="renewal_done">Renewal completed 🎉</string>
+
+    <!-- Settings -->
+    <string name="section_profile">Profile</string>
+    <string name="section_security">Security</string>
+    <string name="section_reminders">Reminders</string>
+    <string name="section_appearance">Appearance</string>
+    <string name="save_name">Save name</string>
+    <string name="change_pin">Change PIN</string>
+    <string name="old_pin">Current PIN</string>
+    <string name="new_pin">New 4-digit PIN</string>
+    <string name="auto_lock">Lock when app is in background for 30 seconds</string>
+    <string name="soon_window">Mark as \"Expiring Soon\" within</string>
+    <string name="reminder_time">Daily reminder check time</string>
+    <string name="check_now">Check reminders now</string>
+    <string name="test_notification">Send test notification</string>
+    <string name="dark_mode">Dark mode</string>
+    <string name="pin_changed">PIN changed</string>
+    <string name="pin_change_failed">Current PIN is wrong or new PIN is not 4 digits</string>
+    <string name="name_saved">Name saved</string>
+    <string name="reminders_checked">Checked. %1$d reminder(s) sent.</string>
+
+    <!-- Notifications -->
+    <string name="channel_name">Expiry reminders</string>
+    <string name="channel_desc">Alerts before your documents expire</string>
+</resources>

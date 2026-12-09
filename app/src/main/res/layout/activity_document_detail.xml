@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <!-- Header -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_rounded_light"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:id="@+id/tvType"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/brand_dark"
+                tools:text="CNIC" />
+
+            <TextView
+                android:id="@+id/tvTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textAppearance="?attr/textAppearanceHeadlineSmall"
+                android:textColor="@color/brand_dark"
+                android:textStyle="bold"
+                tools:text="My CNIC" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tvStatus"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingStart="12dp"
+                    android:paddingTop="4dp"
+                    android:paddingEnd="12dp"
+                    android:paddingBottom="4dp"
+                    android:textColor="@color/white"
+                    android:textStyle="bold"
+                    tools:text="Active" />
+
+                <TextView
+                    android:id="@+id/tvDaysLeft"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:textAppearance="?attr/textAppearanceTitleMedium"
+                    tools:text="104 days left" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- LAYOUT TYPE: TableLayout — rows (TableRow) and columns, like an HTML table -->
+        <TableLayout
+            android:id="@+id/table"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:shrinkColumns="1"
+            android:stretchColumns="1">
+
+            <TableRow android:paddingTop="6dp" android:paddingBottom="6dp">
+                <TextView android:text="@string/issue_date" android:textStyle="bold" android:paddingEnd="16dp" />
+                <TextView android:id="@+id/tvIssue" tools:text="12 Mar 2017" />
+            </TableRow>
+
+            <TableRow android:paddingTop="6dp" android:paddingBottom="6dp">
+                <TextView android:text="@string/expiry_date" android:textStyle="bold" android:paddingEnd="16dp" />
+                <TextView android:id="@+id/tvExpiry" tools:text="12 Mar 2027" />
+            </TableRow>
+
+            <TableRow android:id="@+id/rowExtra1" android:paddingTop="6dp" android:paddingBottom="6dp">
+                <TextView android:id="@+id/tvExtra1Label" android:textStyle="bold" android:paddingEnd="16dp" tools:text="Number" />
+                <TextView android:id="@+id/tvExtra1" tools:text="••••1234" />
+            </TableRow>
+
+            <TableRow android:id="@+id/rowExtra2" android:paddingTop="6dp" android:paddingBottom="6dp">
+                <TextView android:text="@string/shop_name" android:textStyle="bold" android:paddingEnd="16dp" />
+                <TextView android:id="@+id/tvExtra2" />
+            </TableRow>
+
+            <TableRow android:paddingTop="6dp" android:paddingBottom="6dp">
+                <TextView android:text="@string/remind_me" android:textStyle="bold" android:paddingEnd="16dp" />
+                <TextView android:id="@+id/tvReminder" tools:text="30 days before (12 Feb 2027)" />
+            </TableRow>
+
+            <TableRow android:id="@+id/rowNotes" android:paddingTop="6dp" android:paddingBottom="6dp">
+                <TextView android:text="Notes" android:textStyle="bold" android:paddingEnd="16dp" />
+                <TextView android:id="@+id/tvNotes" />
+            </TableRow>
+        </TableLayout>
+
+        <!-- Scanned copy -->
+        <LinearLayout
+            android:id="@+id/scanSection"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="vertical">
+
+            <ImageView
+                android:id="@+id/ivScan"
+                android:layout_width="match_parent"
+                android:layout_height="180dp"
+                android:background="@drawable/bg_rounded_light"
+                android:contentDescription="@string/open_scan"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_file" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnOpenScan"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:text="@string/open_scan" />
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnRenewal"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="12dp"
+            android:text="@string/start_renewal" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnShare"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:text="@string/share" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCalendar"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1"
+                android:text="@string/add_to_calendar" />
+        </LinearLayout>
+
+        <TextView
+            style="@style/SectionTitle"
+            android:text="@string/history" />
+
+        <!-- History rows are added from Java code (views created at runtime) -->
+        <LinearLayout
+            android:id="@+id/historyContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+    </LinearLayout>
+</ScrollView>

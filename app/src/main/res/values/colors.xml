@@ -1,0 +1,13 @@
+<resources>
+    <color name="brand">#0F6E6E</color>
+    <color name="brand_dark">#0A4F4F</color>
+    <color name="brand_light">#D9F0EE</color>
+    <color name="accent">#F4A261</color>
+    <color name="white">#FFFFFF</color>
+
+    <!-- FR5 status colours -->
+    <color name="status_active">#2E7D32</color>
+    <color name="status_soon">#E67E22</color>
+    <color name="status_expired">#C62828</color>
+    <color name="status_renewal">#1565C0</color>
+</resources>

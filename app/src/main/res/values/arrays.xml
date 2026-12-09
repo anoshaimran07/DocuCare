@@ -1,0 +1,40 @@
+<resources>
+    <!-- Order matters: index is used in code (DocumentTypes) -->
+    <string-array name="doc_types">
+        <item>CNIC</item>
+        <item>Passport</item>
+        <item>Driving License</item>
+        <item>Other ID</item>
+        <item>Warranty</item>
+    </string-array>
+
+    <string-array name="reminder_labels">
+        <item>7 days before</item>
+        <item>15 days before</item>
+        <item>30 days before</item>
+        <item>60 days before</item>
+        <item>90 days before</item>
+        <item>No reminder</item>
+    </string-array>
+    <integer-array name="reminder_values">
+        <item>7</item>
+        <item>15</item>
+        <item>30</item>
+        <item>60</item>
+        <item>90</item>
+        <item>0</item>
+    </integer-array>
+
+    <string-array name="window_labels">
+        <item>15 days</item>
+        <item>30 days</item>
+        <item>60 days</item>
+        <item>90 days</item>
+    </string-array>
+    <integer-array name="window_values">
+        <item>15</item>
+        <item>30</item>
+        <item>60</item>
+        <item>90</item>
+    </integer-array>
+</resources>
