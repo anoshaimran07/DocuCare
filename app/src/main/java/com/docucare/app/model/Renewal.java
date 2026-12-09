@@ -9,6 +9,9 @@ public class Renewal {
     public static final String IN_PROGRESS = "In Progress";
     public static final String COMPLETED = "Completed";
 
+    /** Progress value meaning every checklist item is collected. */
+    private static final int FULL_PERCENT = 100;
+
     private long renewalId;
     private long docId;
     private long startDate;
@@ -19,24 +22,27 @@ public class Renewal {
         items.add(item);
     }
 
-    /** Percentage of collected items, 0–100. */
+    /** Percentage of collected items, 0–100. Reuses getCollectedCount(). */
     public int getProgress() {
-        if (items.isEmpty()) return 0;
-        int collected = 0;
-        for (RequiredItem i : items) {
-            if (i.isCollected()) collected++;
+        if (items.isEmpty()) {
+            return 0;
         }
-        return collected * 100 / items.size();
+        return getCollectedCount() * FULL_PERCENT / items.size();
     }
 
+    /** Number of checklist items already collected (single counting loop). */
     public int getCollectedCount() {
-        int c = 0;
-        for (RequiredItem i : items) if (i.isCollected()) c++;
-        return c;
+        int collected = 0;
+        for (RequiredItem item : items) {
+            if (item.isCollected()) {
+                collected++;
+            }
+        }
+        return collected;
     }
 
     public boolean isComplete() {
-        return !items.isEmpty() && getProgress() == 100;
+        return !items.isEmpty() && getProgress() == FULL_PERCENT;
     }
 
     public long getRenewalId() { return renewalId; }
