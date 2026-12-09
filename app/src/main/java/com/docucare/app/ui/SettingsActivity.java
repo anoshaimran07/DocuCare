@@ -42,7 +42,14 @@ public class SettingsActivity extends BaseActivity {
         prefs = new PrefsManager(this);
         windowValues = getResources().getIntArray(R.array.window_values);
 
-        // ---- Profile ----
+        setupProfileSection(savedInstanceState);
+        setupSecuritySection();
+        setupReminderSection();
+        setupAppearanceSection();
+    }
+
+    // ---------------- Profile ----------------
+    private void setupProfileSection(Bundle savedInstanceState) {
         TextInputEditText etName = findViewById(R.id.etName);
         if (savedInstanceState == null) etName.setText(prefs.getUserName());
         findViewById(R.id.btnSaveName).setOnClickListener(v -> {
@@ -51,15 +58,25 @@ public class SettingsActivity extends BaseActivity {
             prefs.setUserName(name);
             toast(getString(R.string.name_saved));
         });
+    }
 
-        // ---- Security ----
+    // ---------------- Security ----------------
+    private void setupSecuritySection() {
         findViewById(R.id.btnChangePin).setOnClickListener(v -> showChangePinDialog());
 
         MaterialSwitch swAutoLock = findViewById(R.id.swAutoLock);
         swAutoLock.setChecked(prefs.isAutoLock());
         swAutoLock.setOnCheckedChangeListener((b, on) -> prefs.setAutoLock(on));
+    }
 
-        // ---- Reminders ----
+    // ---------------- Reminders ----------------
+    private void setupReminderSection() {
+        setupSoonWindowSpinner();
+        setupReminderTimeButton();
+        setupReminderButtons();
+    }
+
+    private void setupSoonWindowSpinner() {
         Spinner spWindow = findViewById(R.id.spWindow);
         spWindow.setSelection(indexOf(windowValues, prefs.getSoonWindow()), false);
         spWindow.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
@@ -71,7 +88,9 @@ public class SettingsActivity extends BaseActivity {
             @Override
             public void onNothingSelected(AdapterView<?> parent) { }
         });
+    }
 
+    private void setupReminderTimeButton() {
         btnReminderTime = findViewById(R.id.btnReminderTime);
         showReminderTime();
         btnReminderTime.setOnClickListener(v -> new TimePickerDialog(this, (view, hour, minute) -> {
@@ -79,7 +98,9 @@ public class SettingsActivity extends BaseActivity {
             NotificationService.schedule(this); // replace the daily alarm with the new time
             showReminderTime();
         }, prefs.getReminderHour(), prefs.getReminderMinute(), false).show());
+    }
 
+    private void setupReminderButtons() {
         findViewById(R.id.btnCheckNow).setOnClickListener(v -> {
             if (!NotificationService.canNotify(this)) {
                 openNotificationSettings();
@@ -92,8 +113,10 @@ public class SettingsActivity extends BaseActivity {
         findViewById(R.id.btnTestNotification).setOnClickListener(v -> {
             if (!NotificationService.sendTest(this)) openNotificationSettings();
         });
+    }
 
-        // ---- Appearance ----
+    // ---------------- Appearance ----------------
+    private void setupAppearanceSection() {
         MaterialSwitch swDark = findViewById(R.id.swDark);
         swDark.setChecked(prefs.isDarkMode());
         swDark.setOnCheckedChangeListener((b, on) -> {
