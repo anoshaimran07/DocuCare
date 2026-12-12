@@ -1,5 +1,5 @@
 package com.docucare.app.model;
-
+import com.docucare.app.exception.InvalidRenewalException;
 import com.docucare.app.util.DateUtils;
 
 import java.util.ArrayList;
@@ -64,8 +64,17 @@ public abstract class Document {
         reminders.add(r);
     }
 
-    /** Moves the expiry date forward and returns a HistoryRecord of the old one. */
+    /**
+     * Moves the expiry date forward and returns a HistoryRecord of the old one.
+     * Precondition: newExpiry is later than the current expiry date.
+     * Postcondition: expiry date == newExpiry and status == Active.
+     *
+     * @throws InvalidRenewalException if the new expiry is not later than the old one
+     */
     public HistoryRecord renew(long newExpiry) {
+        if (newExpiry <= expiryDate) {                                   // precondition
+            throw new InvalidRenewalException("New expiry must be after the current expiry");
+        }
         HistoryRecord record = new HistoryRecord();
         record.setDocId(docId);
         record.setOldExpiryDate(expiryDate);
@@ -73,6 +82,7 @@ public abstract class Document {
         record.setRenewedOn(DateUtils.today());
         expiryDate = newExpiry;
         status = ACTIVE;
+        assert expiryDate == newExpiry && ACTIVE.equals(status);          // postcondition
         return record;
     }
 

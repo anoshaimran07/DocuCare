@@ -1,6 +1,7 @@
 package com.docucare.app.ui;
 
 import android.app.TimePickerDialog;
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
@@ -23,6 +24,8 @@ import com.google.android.material.materialswitch.MaterialSwitch;
 import com.google.android.material.textfield.TextInputEditText;
 
 import java.util.Locale;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  * Settings = the SharedPreferences showcase.
@@ -30,6 +33,8 @@ import java.util.Locale;
  * and writes it back the moment the user changes it.
  */
 public class SettingsActivity extends BaseActivity {
+
+    private static final Logger LOG = Logger.getLogger(SettingsActivity.class.getName());
 
     private PrefsManager prefs;
     private Button btnReminderTime;
@@ -167,7 +172,10 @@ public class SettingsActivity extends BaseActivity {
         }
         try {
             startActivity(i);
-        } catch (Exception ignored) { }
+        } catch (ActivityNotFoundException e) {
+            LOG.log(Level.WARNING, "No settings screen found for notifications", e);
+            toast(getString(R.string.no_app_found));
+        }
     }
 
     private static int indexOf(int[] arr, int value) {
