@@ -116,4 +116,10 @@
     <!-- Notifications -->
     <string name="channel_name">Expiry reminders</string>
     <string name="channel_desc">Alerts before your documents expire</string>
+    <!-- API feature: upcoming holidays card (AlAdhan API) -->
+    <string name="holidays_title">Upcoming holidays (offices may be closed):</string>
+    <string name="holidays_loading">Loading upcoming holidays…</string>
+    <string name="holidays_none">No major holidays in the coming months.</string>
+    <string name="holidays_offline">Offline: showing last saved list.</string>
+    <string name="holidays_error">Could not load holidays. Check your internet connection.</string>
 </resources>

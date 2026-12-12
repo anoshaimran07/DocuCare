@@ -6,7 +6,9 @@
     <!-- Lets BootReceiver re-schedule the daily reminder check after a phone restart -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
-    <!-- NFR2 Privacy: no INTERNET permission at all, and backups are switched off -->
+    <!-- API feature: only the Hijri YEAR is sent to api.aladhan.com, never any document data (NFR2) -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- NFR2 Privacy: backups are switched off -->
     <application
         android:name=".DocuCareApp"
         android:allowBackup="false"

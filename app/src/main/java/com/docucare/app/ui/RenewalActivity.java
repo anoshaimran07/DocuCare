@@ -14,14 +14,17 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.docucare.app.R;
 import com.docucare.app.controller.DocumentController;
+import com.docucare.app.controller.HolidayController;
 import com.docucare.app.controller.RenewalController;
 import com.docucare.app.model.Document;
+import com.docucare.app.model.Holiday;
 import com.docucare.app.model.Renewal;
 import com.docucare.app.util.DateUtils;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.google.android.material.textfield.TextInputEditText;
 
 import java.util.Calendar;
+import java.util.List;
 
 /**
  * BOUNDARY "RenewalScreen" (FR8, FR9).
@@ -31,6 +34,8 @@ import java.util.Calendar;
 public class RenewalActivity extends BaseActivity {
 
     public static final String EXTRA_DOC_ID = "doc_id";
+    /** How many upcoming holidays the card shows. */
+    private static final int MAX_HOLIDAYS = 3;
 
     private RenewalController renewalController;
     private Document doc;
@@ -73,6 +78,40 @@ public class RenewalActivity extends BaseActivity {
         findViewById(R.id.btnComplete).setOnClickListener(v -> onCompleteClicked());
 
         showProgress();
+        loadHolidays();
+    }
+
+    /** API feature: upcoming Islamic holidays from AlAdhan, so the user can plan the office visit. */
+    private void loadHolidays() {
+        TextView tvHolidays = findViewById(R.id.tvHolidays);
+        tvHolidays.setText(R.string.holidays_loading);
+        new HolidayController(this).loadUpcoming(MAX_HOLIDAYS, new HolidayController.Callback() {
+            @Override
+            public void onHolidays(List<Holiday> holidays, boolean fromCache) {
+                if (isFinishing()) {
+                    return;
+                }
+                StringBuilder text = new StringBuilder(getString(R.string.holidays_title));
+                if (holidays.isEmpty()) {
+                    text.append('\n').append(getString(R.string.holidays_none));
+                }
+                for (Holiday h : holidays) {
+                    text.append("\n• ").append(DateUtils.format(h.getDate()))
+                            .append("  –  ").append(h.getName());
+                }
+                if (fromCache) {
+                    text.append('\n').append(getString(R.string.holidays_offline));
+                }
+                tvHolidays.setText(text);
+            }
+
+            @Override
+            public void onError() {
+                if (!isFinishing()) {
+                    tvHolidays.setText(R.string.holidays_error);
+                }
+            }
+        });
     }
 
     /** showProgress(percent) from the class diagram. */

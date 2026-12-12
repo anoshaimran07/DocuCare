@@ -51,6 +51,22 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/tvProgress" />
 
+    <!-- API feature: upcoming holidays from the AlAdhan REST API -->
+    <TextView
+        android:id="@+id/tvHolidays"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/bg_rounded_light"
+        android:padding="12dp"
+        android:lineSpacingExtra="2dp"
+        android:textAppearance="?attr/textAppearanceBodySmall"
+        android:textColor="@color/brand_dark"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/progressBar"
+        tools:text="Upcoming holidays (offices may be closed):\n• 10 Mar 2027  –  Eid-ul-Fitr" />
+
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recyclerItems"
         android:layout_width="0dp"
@@ -59,7 +75,7 @@
         app:layout_constraintBottom_toTopOf="@+id/addRow"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/progressBar"
+        app:layout_constraintTop_toBottomOf="@+id/tvHolidays"
         tools:listitem="@layout/item_required" />
 
     <LinearLayout
