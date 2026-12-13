@@ -9,8 +9,8 @@ import com.docucare.app.model.HistoryRecord;
 import com.docucare.app.notify.NotificationService;
 import com.docucare.app.util.FileUtils;
 
-import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /** CONTROL class for DocumentScreen (FR2, FR3, FR5, FR10). */
 public class DocumentController {
@@ -48,19 +48,15 @@ public class DocumentController {
     }
 
     /**
-     * FR10 search + FR5 status filter.
+     * FR10 search + FR5 status filter (Java streams).
      * @param statusFilter null = all statuses
      */
     public List<Document> searchDocument(String text, String statusFilter) {
         List<Document> all = db.searchDocuments(text);
-        List<Document> result = new ArrayList<>();
-        for (Document d : all) {
-            refreshStatus(d);
-            if (statusFilter == null || statusFilter.equals(d.getStatus())) {
-                result.add(d);
-            }
-        }
-        return result;
+        all.forEach(this::refreshStatus);
+        return all.stream()
+                .filter(d -> statusFilter == null || statusFilter.equals(d.getStatus()))
+                .collect(Collectors.toList());
     }
 
     /** Status depends on TODAY's date, so we re-check it whenever we load. */
@@ -78,15 +74,14 @@ public class DocumentController {
         db.deleteDocument(doc.getDocId());
     }
 
-    /** [total, expiringSoon, expired] for the summary boxes on the main screen. */
+    /** Report for the summary boxes: [total, expiringSoon, expired] (Java streams). */
     public int[] getCounts() {
-        int[] counts = new int[3];
-        for (Document d : searchDocument(null, null)) {
-            counts[0]++;
-            if (Document.EXPIRING_SOON.equals(d.getStatus())) counts[1]++;
-            if (Document.EXPIRED.equals(d.getStatus())) counts[2]++;
-        }
-        return counts;
+        List<Document> all = searchDocument(null, null);
+        int expiringSoon = (int) all.stream()
+                .filter(d -> Document.EXPIRING_SOON.equals(d.getStatus())).count();
+        int expired = (int) all.stream()
+                .filter(d -> Document.EXPIRED.equals(d.getStatus())).count();
+        return new int[] {all.size(), expiringSoon, expired};
     }
 
     /** FR10: renewal history of one document. The UI asks the controller, not the database. */
