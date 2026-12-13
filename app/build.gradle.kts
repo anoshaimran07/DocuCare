@@ -107,3 +107,31 @@ tasks.withType<com.github.spotbugs.snom.SpotBugsTask>().configureEach {
         outputLocation.set(file("$rootDir/$taskName.html"))
     }
 }
+// ---------- Javadoc HTML for all main classes -> docs/javadoc ----------
+tasks.register<Javadoc>("generateJavadoc") {
+    group = "documentation"
+    description = "Generates Javadoc HTML for all main classes into docs/javadoc"
+    dependsOn("compileDebugJavaWithJavac")
+    source = fileTree("src/main/java") { include("**/*.java") }
+    setDestinationDir(file("$rootDir/docs/javadoc"))
+    isFailOnError = false
+
+    val libraryJars = configurations.getByName("debugCompileClasspath").incoming.artifactView {
+        attributes {
+            attribute(Attribute.of("artifactType", String::class.java), "android-classes-jar")
+        }
+    }.files
+    classpath = files(androidComponents.sdkComponents.bootClasspath) +
+            libraryJars +
+            fileTree(layout.buildDirectory.dir("intermediates/compile_and_runtime_not_namespaced_r_class_jar")) {
+                include("**/R.jar")
+            }
+
+    (options as StandardJavadocDocletOptions).apply {
+        encoding = "UTF-8"
+        docEncoding = "UTF-8"
+        charSet = "UTF-8"
+        windowTitle = "DocuCare 1.0.0 API"
+        addStringOption("Xdoclint:none", "-quiet")
+    }
+}
