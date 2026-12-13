@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>IdentityDocument.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">app</a> &gt; <a href="index.source.html" class="el_package">com.docucare.app.model</a> &gt; <span class="el_source">IdentityDocument.java</span></div><h1>IdentityDocument.java</h1><pre class="source lang-java linenums">package com.docucare.app.model;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/** CNIC, Passport, Driving License, Other ID. Only the LAST 4 digits are kept (privacy). */
+<span class="fc" id="L11">public class IdentityDocument extends Document {</span>
+
+    /** FR8 lookup table: ID type -&gt; renewal checklist (replaces the old switch). */
+<span class="fc" id="L14">    private static final Map&lt;String, List&lt;String&gt;&gt; CHECKLISTS = buildChecklists();</span>
+
+    /** Checklist used for any ID type that is not in the table. */
+<span class="fc" id="L17">    private static final List&lt;String&gt; DEFAULT_CHECKLIST = Arrays.asList(</span>
+            &quot;Original document&quot;,
+            &quot;CNIC copy&quot;,
+            &quot;Renewal fee&quot;);
+
+    private String lastFourDigits;
+
+    private static Map&lt;String, List&lt;String&gt;&gt; buildChecklists() {
+<span class="fc" id="L25">        Map&lt;String, List&lt;String&gt;&gt; map = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L26">        map.put(&quot;CNIC&quot;, Arrays.asList(</span>
+                &quot;Original (old) CNIC&quot;,
+                &quot;Renewal fee (NADRA / Pak-ID app)&quot;,
+                &quot;Visit NADRA centre or apply on Pak-ID&quot;,
+                &quot;Biometric verification&quot;));
+<span class="fc" id="L31">        map.put(&quot;Passport&quot;, Arrays.asList(</span>
+                &quot;Original CNIC&quot;,
+                &quot;Old passport&quot;,
+                &quot;Fee paid (bank / online)&quot;,
+                &quot;Visit passport office for photo &amp; biometrics&quot;));
+<span class="fc" id="L36">        map.put(&quot;Driving License&quot;, Arrays.asList(</span>
+                &quot;Original driving license&quot;,
+                &quot;CNIC copy&quot;,
+                &quot;Medical certificate (if required)&quot;,
+                &quot;Renewal fee&quot;,
+                &quot;Passport-size photos&quot;));
+<span class="fc" id="L42">        return Collections.unmodifiableMap(map);</span>
+    }
+
+    @Override
+    public String getCategory() {
+<span class="fc" id="L47">        return CATEGORY_IDENTITY;</span>
+    }
+
+    @Override
+    public String getSubtitle() {
+<span class="pc bpc" id="L52" title="1 of 4 branches missed.">        if (lastFourDigits == null || lastFourDigits.isEmpty()) return getType();</span>
+<span class="fc" id="L53">        return getType() + &quot;  •  ••••&quot; + lastFourDigits;</span>
+    }
+
+    /** FR8 — the renewal checklist depends on the kind of ID. */
+    @Override
+    public List&lt;RequiredItem&gt; getRequiredItems() {
+<span class="fc" id="L59">        List&lt;String&gt; names = CHECKLISTS.get(getType());</span>
+<span class="fc bfc" id="L60" title="All 2 branches covered.">        if (names == null) {</span>
+<span class="fc" id="L61">            names = DEFAULT_CHECKLIST;</span>
+        }
+<span class="fc" id="L63">        List&lt;RequiredItem&gt; items = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">        for (String name : names) {</span>
+<span class="fc" id="L65">            items.add(new RequiredItem(name));</span>
+<span class="fc" id="L66">        }</span>
+<span class="fc" id="L67">        return items;</span>
+    }
+
+<span class="fc" id="L70">    public String getLastFourDigits() { return lastFourDigits; }</span>
+<span class="fc" id="L71">    public void setLastFourDigits(String lastFourDigits) { this.lastFourDigits = lastFourDigits; }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

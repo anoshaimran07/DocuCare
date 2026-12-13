@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Document.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">app</a> &gt; <a href="index.source.html" class="el_package">com.docucare.app.model</a> &gt; <span class="el_source">Document.java</span></div><h1>Document.java</h1><pre class="source lang-java linenums">package com.docucare.app.model;
+import com.docucare.app.exception.InvalidRenewalException;
+import com.docucare.app.util.DateUtils;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * ENTITY (abstract) — straight from the DocuCare class diagram.
+ * IdentityDocument and Warranty extend this class (inheritance).
+ */
+<span class="fc" id="L12">public abstract class Document {</span>
+
+    // FR5 — the four statuses
+    public static final String ACTIVE = &quot;Active&quot;;
+    public static final String EXPIRING_SOON = &quot;Expiring Soon&quot;;
+    public static final String EXPIRED = &quot;Expired&quot;;
+    public static final String UNDER_RENEWAL = &quot;Under Renewal&quot;;
+
+    // Categories, saved in the database so we know which subclass to rebuild
+    public static final String CATEGORY_IDENTITY = &quot;IDENTITY&quot;;
+    public static final String CATEGORY_WARRANTY = &quot;WARRANTY&quot;;
+
+    public static final String TYPE_WARRANTY = &quot;Warranty&quot;;
+
+    private long docId;
+    private String type;          // &quot;CNIC&quot;, &quot;Passport&quot;, &quot;Driving License&quot;, &quot;Other ID&quot;, &quot;Warranty&quot;
+    private String title;
+    private long issueDate;       // stored as millis at midnight
+    private long expiryDate;
+<span class="fc" id="L31">    private String status = ACTIVE;</span>
+    private String filePath;      // scanned copy inside private storage (FR4), may be null
+    private String notes;
+
+    // Composition: a Document owns its Reminders (deleted together)
+<span class="fc" id="L36">    private final List&lt;Reminder&gt; reminders = new ArrayList&lt;&gt;();</span>
+
+    /** Factory: creates the right subclass for a type picked in the Spinner. */
+    public static Document newOfType(String type) {
+<span class="fc bfc" id="L40" title="All 2 branches covered.">        Document d = TYPE_WARRANTY.equals(type) ? new Warranty() : new IdentityDocument();</span>
+<span class="fc" id="L41">        d.setType(type);</span>
+<span class="fc" id="L42">        return d;</span>
+    }
+
+    // ---------- methods from the class diagram ----------
+
+    public int getDaysLeft() {
+<span class="fc" id="L48">        return DateUtils.daysBetween(DateUtils.today(), expiryDate);</span>
+    }
+
+    /**
+     * Works out Active / Expiring Soon / Expired.
+     * &quot;Under Renewal&quot; is only changed by RenewalController, so we keep it.
+     * Precondition: soonWindowDays &gt;= 0.
+     * Postcondition: status is one of the four FR5 statuses.
+     *
+     * @param soonWindowDays how many days before expiry a document counts as &quot;Expiring Soon&quot;
+     * @throws IllegalArgumentException if soonWindowDays is negative
+     */
+    public void updateStatus(int soonWindowDays) {
+<span class="fc bfc" id="L61" title="All 2 branches covered.">        if (soonWindowDays &lt; 0) {                                        // precondition</span>
+<span class="fc" id="L62">            throw new IllegalArgumentException(&quot;soonWindowDays must not be negative&quot;);</span>
+        }
+<span class="fc bfc" id="L64" title="All 2 branches covered.">        if (UNDER_RENEWAL.equals(status)) return;</span>
+<span class="fc" id="L65">        int days = getDaysLeft();</span>
+<span class="fc bfc" id="L66" title="All 2 branches covered.">        if (days &lt; 0) status = EXPIRED;</span>
+<span class="fc bfc" id="L67" title="All 2 branches covered.">        else if (days &lt;= soonWindowDays) status = EXPIRING_SOON;</span>
+<span class="fc" id="L68">        else status = ACTIVE;</span>
+<span class="pc bfc" id="L69" title="All 4 branches covered.">        assert ACTIVE.equals(status) || EXPIRING_SOON.equals(status)     // postcondition</span>
+<span class="pc bpc" id="L70" title="1 of 2 branches missed.">                || EXPIRED.equals(status);</span>
+<span class="fc" id="L71">    }</span>
+
+    public void addReminder(Reminder r) {
+<span class="fc" id="L74">        reminders.add(r);</span>
+<span class="fc" id="L75">    }</span>
+
+    /**
+     * Moves the expiry date forward and returns a HistoryRecord of the old one.
+     * Precondition: newExpiry is later than the current expiry date.
+     * Postcondition: expiry date == newExpiry and status == Active.
+     *
+     * @throws InvalidRenewalException if the new expiry is not later than the old one
+     */
+    public HistoryRecord renew(long newExpiry) {
+<span class="fc bfc" id="L85" title="All 2 branches covered.">        if (newExpiry &lt;= expiryDate) {                                   // precondition</span>
+<span class="fc" id="L86">            throw new InvalidRenewalException(&quot;New expiry must be after the current expiry&quot;);</span>
+        }
+<span class="fc" id="L88">        HistoryRecord record = new HistoryRecord();</span>
+<span class="fc" id="L89">        record.setDocId(docId);</span>
+<span class="fc" id="L90">        record.setOldExpiryDate(expiryDate);</span>
+<span class="fc" id="L91">        record.setNewExpiryDate(newExpiry);</span>
+<span class="fc" id="L92">        record.setRenewedOn(DateUtils.today());</span>
+<span class="fc" id="L93">        expiryDate = newExpiry;</span>
+<span class="fc" id="L94">        status = ACTIVE;</span>
+<span class="pc bpc" id="L95" title="2 of 4 branches missed.">        assert expiryDate == newExpiry &amp;&amp; ACTIVE.equals(status);          // postcondition</span>
+<span class="fc" id="L96">        return record;</span>
+    }
+
+    /** Each subclass knows what is needed to renew it (polymorphism). */
+    public abstract List&lt;RequiredItem&gt; getRequiredItems();
+
+    public abstract String getCategory();
+
+    /** One line shown under the title in the list, e.g. &quot;CNIC • ••••1234&quot;. */
+    public abstract String getSubtitle();
+
+    // ---------- getters / setters ----------
+
+<span class="fc" id="L109">    public long getDocId() { return docId; }</span>
+<span class="fc" id="L110">    public void setDocId(long docId) { this.docId = docId; }</span>
+
+<span class="fc" id="L112">    public String getType() { return type; }</span>
+<span class="fc" id="L113">    public void setType(String type) { this.type = type; }</span>
+
+<span class="fc" id="L115">    public String getTitle() { return title; }</span>
+<span class="fc" id="L116">    public void setTitle(String title) { this.title = title; }</span>
+
+<span class="fc" id="L118">    public long getIssueDate() { return issueDate; }</span>
+<span class="fc" id="L119">    public void setIssueDate(long issueDate) { this.issueDate = issueDate; }</span>
+
+<span class="fc" id="L121">    public long getExpiryDate() { return expiryDate; }</span>
+<span class="fc" id="L122">    public void setExpiryDate(long expiryDate) { this.expiryDate = expiryDate; }</span>
+
+<span class="fc" id="L124">    public String getStatus() { return status; }</span>
+<span class="fc" id="L125">    public void setStatus(String status) { this.status = status; }</span>
+
+<span class="fc" id="L127">    public String getFilePath() { return filePath; }</span>
+<span class="fc" id="L128">    public void setFilePath(String path) { this.filePath = path; }</span>
+
+<span class="fc" id="L130">    public String getNotes() { return notes; }</span>
+<span class="fc" id="L131">    public void setNotes(String notes) { this.notes = notes; }</span>
+
+<span class="fc" id="L133">    public List&lt;Reminder&gt; getReminders() { return reminders; }</span>
+
+<span class="fc" id="L135">    public boolean isUnderRenewal() { return UNDER_RENEWAL.equals(status); }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

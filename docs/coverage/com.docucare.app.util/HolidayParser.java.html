@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>HolidayParser.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">app</a> &gt; <a href="index.source.html" class="el_package">com.docucare.app.util</a> &gt; <span class="el_source">HolidayParser.java</span></div><h1>HolidayParser.java</h1><pre class="source lang-java linenums">package com.docucare.app.util;
+
+import com.docucare.app.model.Holiday;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.regex.Pattern;
+
+/**
+ * Turns the AlAdhan JSON into Holiday objects (pure Java, easy to unit-test).
+ * Keeps only the big holidays on which offices such as NADRA are usually closed,
+ * removes duplicate rows (the API repeats some days) and drops past dates.
+ */
+public final class HolidayParser {
+
+    /** Holidays that usually close government offices in Pakistan. */
+<span class="fc" id="L26">    private static final Pattern MAJOR = Pattern.compile(</span>
+            &quot;\\b(eid|ashura|mawlid|milad|ramadan|arafa)&quot;, Pattern.CASE_INSENSITIVE);
+    private static final int API_OK = 200;
+
+    private HolidayParser() { }
+
+    public static List&lt;Holiday&gt; parse(String json, long today) throws JSONException {
+<span class="fc" id="L33">        JSONObject root = new JSONObject(json);</span>
+<span class="fc bfc" id="L34" title="All 2 branches covered.">        if (root.optInt(&quot;code&quot;) != API_OK) {</span>
+<span class="fc" id="L35">            throw new JSONException(&quot;API error: &quot; + root.optString(&quot;status&quot;));</span>
+        }
+<span class="fc" id="L37">        JSONArray data = root.getJSONArray(&quot;data&quot;);</span>
+<span class="fc" id="L38">        Map&lt;String, Holiday&gt; unique = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc bfc" id="L39" title="All 2 branches covered.">        for (int i = 0; i &lt; data.length(); i++) {</span>
+<span class="fc" id="L40">            JSONObject day = data.getJSONObject(i);</span>
+<span class="fc" id="L41">            long date = parseDate(day.getJSONObject(&quot;gregorian&quot;).getString(&quot;date&quot;));</span>
+<span class="fc bfc" id="L42" title="All 2 branches covered.">            if (date &lt; today) {</span>
+<span class="fc" id="L43">                continue;</span>
+            }
+<span class="fc" id="L45">            JSONObject hijri = day.optJSONObject(&quot;hijri&quot;);</span>
+<span class="pc bpc" id="L46" title="1 of 2 branches missed.">            JSONArray names = hijri == null ? null : hijri.optJSONArray(&quot;holidays&quot;);</span>
+<span class="fc bfc" id="L47" title="All 2 branches covered.">            if (names == null) {</span>
+<span class="fc" id="L48">                continue;                       // a day without a holiday list is simply skipped</span>
+            }
+<span class="fc bfc" id="L50" title="All 2 branches covered.">            for (int j = 0; j &lt; names.length(); j++) {</span>
+<span class="fc" id="L51">                String name = names.getString(j).trim();</span>
+<span class="fc bfc" id="L52" title="All 2 branches covered.">                if (isMajor(name)) {</span>
+<span class="fc" id="L53">                    unique.put(date + &quot;|&quot; + name, new Holiday(name, date));</span>
+                }
+            }
+        }
+<span class="fc" id="L57">        List&lt;Holiday&gt; result = new ArrayList&lt;&gt;(unique.values());</span>
+<span class="fc" id="L58">        Collections.sort(result, Comparator.comparingLong(Holiday::getDate));</span>
+<span class="fc" id="L59">        return result;</span>
+    }
+
+    public static boolean isMajor(String name) {
+<span class="fc bfc" id="L63" title="All 4 branches covered.">        return name != null &amp;&amp; MAJOR.matcher(name).find();</span>
+    }
+
+    /** &quot;25-06-2026&quot; (DD-MM-YYYY) -&gt; midnight millis. */
+    public static long parseDate(String ddMmYyyy) {
+<span class="fc" id="L68">        String[] p = ddMmYyyy.split(&quot;-&quot;);</span>
+<span class="fc bfc" id="L69" title="All 2 branches covered.">        if (p.length != 3) {</span>
+<span class="fc" id="L70">            throw new IllegalArgumentException(&quot;Bad date: &quot; + ddMmYyyy);</span>
+        }
+<span class="fc" id="L72">        int day = Integer.parseInt(p[0]);</span>
+<span class="fc" id="L73">        int month = Integer.parseInt(p[1]);</span>
+<span class="fc" id="L74">        int year = Integer.parseInt(p[2]);</span>
+<span class="fc" id="L75">        Calendar strict = Calendar.getInstance();</span>
+<span class="fc" id="L76">        strict.setLenient(false);                       // DEF-01: do not turn 31 Feb into 3 Mar</span>
+<span class="fc" id="L77">        strict.clear();</span>
+<span class="fc" id="L78">        strict.set(year, month - 1, day);               // Calendar months start at 0</span>
+        try {
+<span class="fc" id="L80">            strict.getTimeInMillis();</span>
+<span class="fc" id="L81">        } catch (IllegalArgumentException e) {</span>
+<span class="fc" id="L82">            throw new IllegalArgumentException(&quot;Impossible date: &quot; + ddMmYyyy, e);</span>
+<span class="fc" id="L83">        }</span>
+<span class="fc" id="L84">        return DateUtils.fromYmd(year, month - 1, day);</span>
+    }
+
+    /** Hijri year that is running for most of the given Gregorian year (approx.). */
+    public static int approxHijriYear(int gregorianYear) {
+<span class="fc" id="L89">        return (int) ((gregorianYear - 622) * 33.0 / 32.0);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

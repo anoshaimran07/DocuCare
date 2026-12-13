@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Warranty.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">app</a> &gt; <a href="index.source.html" class="el_package">com.docucare.app.model</a> &gt; <span class="el_source">Warranty.java</span></div><h1>Warranty.java</h1><pre class="source lang-java linenums">package com.docucare.app.model;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Product warranty: no ID number, but a product and a shop. */
+<span class="fc" id="L7">public class Warranty extends Document {</span>
+
+    private String productName;
+    private String shopName;
+
+    @Override
+    public String getCategory() {
+<span class="fc" id="L14">        return CATEGORY_WARRANTY;</span>
+    }
+
+    @Override
+    public String getSubtitle() {
+<span class="pc bpc" id="L19" title="1 of 4 branches missed.">        String shop = (shopName == null || shopName.isEmpty()) ? &quot;&quot; : &quot;  •  &quot; + shopName;</span>
+<span class="fc" id="L20">        return &quot;Warranty  •  &quot; + productName + shop;</span>
+    }
+
+    /** &quot;Renewing&quot; a warranty = claiming it or buying an extension. */
+    @Override
+    public List&lt;RequiredItem&gt; getRequiredItems() {
+<span class="fc" id="L26">        List&lt;RequiredItem&gt; items = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L27">        items.add(new RequiredItem(&quot;Purchase receipt / invoice&quot;));</span>
+<span class="fc" id="L28">        items.add(new RequiredItem(&quot;Warranty card&quot;));</span>
+<span class="fc" id="L29">        items.add(new RequiredItem(&quot;Product serial number&quot;));</span>
+<span class="pc bpc" id="L30" title="1 of 4 branches missed.">        items.add(new RequiredItem(&quot;Contact &quot; + (shopName == null || shopName.isEmpty() ? &quot;the shop&quot; : shopName)));</span>
+<span class="fc" id="L31">        return items;</span>
+    }
+
+<span class="fc" id="L34">    public String getProductName() { return productName; }</span>
+<span class="fc" id="L35">    public void setProductName(String productName) { this.productName = productName; }</span>
+
+<span class="fc" id="L37">    public String getShopName() { return shopName; }</span>
+<span class="fc" id="L38">    public void setShopName(String shopName) { this.shopName = shopName; }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>
