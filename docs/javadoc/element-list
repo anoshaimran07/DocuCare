@@ -1,0 +1,8 @@
+com.docucare.app
+com.docucare.app.controller
+com.docucare.app.data
+com.docucare.app.exception
+com.docucare.app.model
+com.docucare.app.notify
+com.docucare.app.ui
+com.docucare.app.util

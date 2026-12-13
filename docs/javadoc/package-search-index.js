@@ -1,0 +1,1 @@
+packageSearchIndex = [{"l":"All Packages","u":"allpackages-index.html"},{"l":"com.docucare.app"},{"l":"com.docucare.app.controller"},{"l":"com.docucare.app.data"},{"l":"com.docucare.app.exception"},{"l":"com.docucare.app.model"},{"l":"com.docucare.app.notify"},{"l":"com.docucare.app.ui"},{"l":"com.docucare.app.util"}];updateSearchResults();
