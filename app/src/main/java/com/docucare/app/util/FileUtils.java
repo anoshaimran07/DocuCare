@@ -9,8 +9,11 @@ import androidx.core.content.FileProvider;
 
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  * FR4 helper: copies a picked / shared file into the app's PRIVATE folder.
@@ -18,6 +21,8 @@ import java.io.OutputStream;
  * A copy inside our own storage always works and never leaves the phone (NFR2).
  */
 public final class FileUtils {
+
+    private static final Logger LOG = Logger.getLogger(FileUtils.class.getName());
 
     private static final String SCAN_DIR = "scans";
 
@@ -43,7 +48,8 @@ public final class FileUtils {
                 out.write(buffer, 0, read);
             }
             return dest.getAbsolutePath();
-        } catch (Exception e) {
+        } catch (IOException | SecurityException e) {
+            LOG.log(Level.WARNING, "Could not copy the scanned file", e);
             return null;
         }
     }

@@ -3,7 +3,10 @@ package com.docucare.app.model;
 import java.util.ArrayList;
 import java.util.List;
 
-/** FR8/FR9 — one renewal process; it OWNS its checklist items (composition). */
+/**
+ * FR8/FR9 — one renewal process; it OWNS its checklist items (composition).
+ * Invariant: 0 <= getProgress() <= 100 and getCollectedCount() <= number of items.
+ */
 public class Renewal {
 
     public static final String IN_PROGRESS = "In Progress";
@@ -18,7 +21,16 @@ public class Renewal {
     private String status = IN_PROGRESS;
     private final List<RequiredItem> items = new ArrayList<>();
 
+    /**
+     * Adds one item to the checklist.
+     * Precondition: item is not null.
+     *
+     * @throws IllegalArgumentException if item is null
+     */
     public void addItem(RequiredItem item) {
+        if (item == null) {                                              // precondition
+            throw new IllegalArgumentException("item must not be null");
+        }
         items.add(item);
     }
 
@@ -27,7 +39,9 @@ public class Renewal {
         if (items.isEmpty()) {
             return 0;
         }
-        return getCollectedCount() * FULL_PERCENT / items.size();
+        int progress = getCollectedCount() * FULL_PERCENT / items.size();
+        assert progress >= 0 && progress <= FULL_PERCENT;                // invariant
+        return progress;
     }
 
     /** Number of checklist items already collected (single counting loop). */
@@ -38,9 +52,11 @@ public class Renewal {
                 collected++;
             }
         }
+        assert collected <= items.size();                                // invariant
         return collected;
     }
 
+    /** True only when there is at least one item and all of them are collected. */
     public boolean isComplete() {
         return !items.isEmpty() && getProgress() == FULL_PERCENT;
     }

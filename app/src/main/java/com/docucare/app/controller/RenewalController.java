@@ -4,6 +4,7 @@ import android.content.Context;
 
 import com.docucare.app.data.DocuCareDatabase;
 import com.docucare.app.data.PrefsManager;
+import com.docucare.app.exception.InvalidRenewalException;
 import com.docucare.app.model.Document;
 import com.docucare.app.model.HistoryRecord;
 import com.docucare.app.model.Renewal;
@@ -11,8 +12,13 @@ import com.docucare.app.model.RequiredItem;
 import com.docucare.app.notify.NotificationService;
 import com.docucare.app.util.DateUtils;
 
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
 /** CONTROL class for RenewalScreen (FR8, FR9). */
 public class RenewalController {
+
+    private static final Logger LOG = Logger.getLogger(RenewalController.class.getName());
 
     private final Context context;
     private final DocuCareDatabase db;
@@ -70,11 +76,20 @@ public class RenewalController {
 
     /** Under Renewal -> Active. Saves a HistoryRecord and resets the reminder. */
     public boolean completeRenewal(Document doc, Renewal r, long newExpiry) {
-        if (!isValidNewExpiry(doc, newExpiry)) return false;
+        if (!isValidNewExpiry(doc, newExpiry)) {
+            LOG.warning("Renewal rejected: new expiry is not after the old expiry and today");
+            return false;
+        }
 
         int reminderDays = reminderController.getReminderDays(doc.getDocId());
 
-        HistoryRecord record = doc.renew(newExpiry);   // status becomes Active
+        HistoryRecord record;
+        try {
+            record = doc.renew(newExpiry);   // status becomes Active
+        } catch (InvalidRenewalException e) {
+            LOG.log(Level.WARNING, "Renewal rejected for document " + doc.getDocId(), e);
+            return false;
+        }
         db.insertHistory(record);
         doc.updateStatus(prefs.getSoonWindow());
         db.saveDocument(doc);
@@ -82,6 +97,7 @@ public class RenewalController {
 
         reminderController.setReminder(doc, reminderDays);
         NotificationService.cancel(context, doc.getDocId());
+        LOG.info("Renewal completed for document " + doc.getDocId());
         return true;
     }
 

@@ -1,5 +1,5 @@
 package com.docucare.app.model;
-
+import com.docucare.app.exception.InvalidRenewalException;
 import com.docucare.app.util.DateUtils;
 
 import java.util.ArrayList;
@@ -51,21 +51,40 @@ public abstract class Document {
     /**
      * Works out Active / Expiring Soon / Expired.
      * "Under Renewal" is only changed by RenewalController, so we keep it.
+     * Precondition: soonWindowDays >= 0.
+     * Postcondition: status is one of the four FR5 statuses.
+     *
+     * @param soonWindowDays how many days before expiry a document counts as "Expiring Soon"
+     * @throws IllegalArgumentException if soonWindowDays is negative
      */
     public void updateStatus(int soonWindowDays) {
+        if (soonWindowDays < 0) {                                        // precondition
+            throw new IllegalArgumentException("soonWindowDays must not be negative");
+        }
         if (UNDER_RENEWAL.equals(status)) return;
         int days = getDaysLeft();
         if (days < 0) status = EXPIRED;
         else if (days <= soonWindowDays) status = EXPIRING_SOON;
         else status = ACTIVE;
+        assert ACTIVE.equals(status) || EXPIRING_SOON.equals(status)     // postcondition
+                || EXPIRED.equals(status);
     }
 
     public void addReminder(Reminder r) {
         reminders.add(r);
     }
 
-    /** Moves the expiry date forward and returns a HistoryRecord of the old one. */
+    /**
+     * Moves the expiry date forward and returns a HistoryRecord of the old one.
+     * Precondition: newExpiry is later than the current expiry date.
+     * Postcondition: expiry date == newExpiry and status == Active.
+     *
+     * @throws InvalidRenewalException if the new expiry is not later than the old one
+     */
     public HistoryRecord renew(long newExpiry) {
+        if (newExpiry <= expiryDate) {                                   // precondition
+            throw new InvalidRenewalException("New expiry must be after the current expiry");
+        }
         HistoryRecord record = new HistoryRecord();
         record.setDocId(docId);
         record.setOldExpiryDate(expiryDate);
@@ -73,6 +92,7 @@ public abstract class Document {
         record.setRenewedOn(DateUtils.today());
         expiryDate = newExpiry;
         status = ACTIVE;
+        assert expiryDate == newExpiry && ACTIVE.equals(status);          // postcondition
         return record;
     }
 
