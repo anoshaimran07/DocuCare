@@ -24,6 +24,10 @@ android {
                 "proguard-rules.pro"
             )
         }
+        debug {
+            // SQE: lets Gradle build a JaCoCo test-coverage report
+            enableUnitTestCoverage = true
+        }
     }
 
     compileOptions {
@@ -37,6 +41,10 @@ dependencies {
     implementation("com.google.android.material:material:1.12.0")
     implementation("androidx.constraintlayout:constraintlayout:2.2.1")
     implementation("androidx.recyclerview:recyclerview:1.4.0")
+
+    // SQE: JUnit for unit tests, and the real org.json library so JSON parsing can be tested on the laptop
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20240303")
 }
 
 // ---------- PMD (static analysis) ----------

@@ -7,6 +7,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -67,7 +68,16 @@ public final class HolidayParser {
         int day = Integer.parseInt(p[0]);
         int month = Integer.parseInt(p[1]);
         int year = Integer.parseInt(p[2]);
-        return DateUtils.fromYmd(year, month - 1, day); // Calendar months start at 0
+        Calendar strict = Calendar.getInstance();
+        strict.setLenient(false);                       // DEF-01: do not turn 31 Feb into 3 Mar
+        strict.clear();
+        strict.set(year, month - 1, day);               // Calendar months start at 0
+        try {
+            strict.getTimeInMillis();
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("Impossible date: " + ddMmYyyy, e);
+        }
+        return DateUtils.fromYmd(year, month - 1, day);
     }
 
     /** Hijri year that is running for most of the given Gregorian year (approx.). */
