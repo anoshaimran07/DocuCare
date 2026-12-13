@@ -20,3 +20,5 @@
 | No notifications | Settings → Send test notification → allow notifications for DocuCare |
 | Holiday card says "Offline" | No internet; the last saved list is shown. Connect to update it |
 | Forgot PIN | The PIN cannot be recovered (it is stored only as a hash); clear the app's data to start again |
+| Some button labels are hard to read in dark mode | Known issue DEF-02; switch to light mode in Settings for now |
+
