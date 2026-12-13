@@ -1,60 +1,94 @@
-# DocuCare — Android (Java)
+# DocuCare – Personal Document Expiry Manager
 
-Offline document expiry manager. MAD semester project, BSSE Air University, Fall 2026.
+![Build](https://github.com/anoshaimran07/DocuCare/actions/workflows/build.yml/badge.svg)
 
-## How to open and run
-1. Unzip, then in Android Studio: **File → Open** → select the `DocuCare` folder (the one with `settings.gradle.kts`).
-2. Wait for **Gradle sync** (first time downloads libraries, needs internet). If Android Studio offers to upgrade the Android Gradle Plugin, you can accept.
-3. Pick an emulator or phone (Android 7.0 / API 24 or newer) → press ▶ Run.
-4. First launch: type your name, create a 4-digit PIN, confirm it.
+DocuCare is an Android app (Java) that keeps track of personal documents such as CNIC,
+passport, driving licence and product warranties. It shows whether each document is
+**Active, Expiring Soon, Expired or Under Renewal**, reminds the user before a document
+expires and guides the renewal with a checklist. It also shows upcoming Islamic holidays
+(AlAdhan REST API) so that the user does not plan an office visit on a closed day.
 
-Package: `com.docucare.app` · minSdk 24 · targetSdk 35 · no extra libraries beyond AndroidX + Material.
+SE 321 Software Construction & Development – Semester Project, Fall 2026, Air University, Islamabad.
 
-## Folder map (ECB from the class diagram)
+## Team
+
+| Name | Roll No. |
+|------|----------|
+| Hafsa Amin | 242183 |
+| Anosha Imran | 242229 |
+| Maryam Mehak | |
+
+## Features
+
+| Req. | Feature |
+|------|---------|
+| FR1 | 4-digit PIN login; app locks for 30 s after 3 wrong PINs; auto-lock after 30 s in background |
+| FR2 | Add / edit ID documents (CNIC, Passport, Driving License, Other ID) and warranties |
+| FR3 | Validation: expiry after issue date, last 4 digits exactly 4 digits, title required |
+| FR4 | Attach a scanned copy (stored in the app's private folder) |
+| FR5 | Status: Active / Expiring Soon (30 days by default) / Expired / Under Renewal |
+| FR6, FR7 | Reminder N days before expiry, daily check and notification |
+| FR8, FR9 | Renewal checklist per document type with progress % |
+| FR10 | Search, status filter chips and renewal history |
+| API | Upcoming Islamic holidays from api.aladhan.com, cached as a JSON file for offline use |
+
+## How to run
+
+**Install the APK (users)**
+1. Open the latest [GitHub Release](https://github.com/anoshaimran07/DocuCare/releases) and download `DocuCare-1.0.0.apk`.
+2. On an Android 7.0+ phone allow "Install unknown apps" for your browser / file manager and open the APK.
+3. First launch: type your name, create a 4-digit PIN and confirm it.
+
+**Build from source (developers)**
+1. Android Studio (Ladybug or newer) → **File → Open** → select this folder.
+2. Settings → Build Tools → Gradle → **Gradle JDK: 21 (JetBrains Runtime)**.
+3. Wait for Gradle sync, pick an emulator (API 24+) and press **Run ▶**.
+
+## Tests and quality
+
+| Command | What it does |
+|---------|--------------|
+| `./gradlew :app:testDebugUnitTest` | 46 JUnit 4 tests (src/test/java) |
+| `./gradlew :app:jacocoCoreReport` | JaCoCo HTML report of the core logic → `docs/coverage/index.html` |
+| `./gradlew :app:pmdMain` | PMD report → `pmd-report.html` |
+| `./gradlew :app:spotbugsDebug` | SpotBugs report → `spotbugsDebug.html` |
+| `./gradlew :app:assembleDebug` | Builds the APK → `app/build/outputs/apk/debug/` |
+
+GitHub Actions (`.github/workflows/build.yml`) runs the tests, the coverage report and the APK
+build on every push and pull request to `main`. The build fails if any test fails.
+
+## Data storage (persistence)
+
+All data stays on the phone (no account, no server).
+
+| Store | Format | Contents |
+|-------|--------|----------|
+| SQLite database `docucare.db` | Tables `documents`, `reminders`, `renewals`, `required_items`, `history` | All documents, reminders, renewal checklists and renewal history. Dates are stored as `INTEGER` milliseconds at midnight. Child tables use `ON DELETE CASCADE`. |
+| SharedPreferences `docucare_prefs` (XML) | key/value | User name, salted SHA-256 PIN hash and salt, failed attempts, lock time, settings (soon window, reminder time, dark mode, auto-lock) |
+| `files/holidays_<hijriYear>.json` | JSON (AlAdhan answer) | Last downloaded holiday list, read again when the phone is offline |
+| `files/scans/` | image / PDF | Scanned copies attached to documents |
+
+## Project structure
+
 ```
 app/src/main/java/com/docucare/app/
-├── DocuCareApp.java          Application: theme, notification channel, daily alarm
-├── model/      ENTITY        Document (abstract), IdentityDocument, Warranty, Reminder,
-│                             Renewal, RequiredItem, HistoryRecord, User
-├── controller/ CONTROL       LoginController, DocumentController, ReminderController,
-│                             RenewalController, Session (lock state)
-├── data/                     DocuCareDatabase (SQLite = "Database" boundary), PrefsManager (SharedPreferences)
-├── notify/                   NotificationService, ReminderReceiver, BootReceiver
-├── ui/         BOUNDARY      BaseActivity, LoginActivity, MainActivity, AddEditDocumentActivity,
-│                             DocumentDetailActivity, RenewalActivity, SettingsActivity,
-│                             DocumentAdapter, ChecklistAdapter, StatusStyle
-└── util/                     DateUtils, FileUtils
+├── model/       ENTITY   Document (abstract), IdentityDocument, Warranty, Reminder, Renewal,
+│                         RequiredItem, HistoryRecord, Holiday, User
+├── controller/  CONTROL  LoginController, DocumentController, ReminderController,
+│                         RenewalController, HolidayController, Session
+├── data/        BOUNDARY DocuCareDatabase (SQLite, Singleton), PrefsManager, HolidayApi (REST)
+├── exception/            InvalidRenewalException, HolidayApiException
+├── notify/               NotificationService, ReminderReceiver, BootReceiver
+├── ui/          BOUNDARY Activities (MVC views) and RecyclerView adapters
+└── util/                 DateUtils, HolidayParser, FileUtils
+app/src/test/java/        JUnit tests
+docs/                     patterns, specifications, error handling, concurrency, test plan,
+                          defects, refactoring report, coverage report, quality reports, user guide
 ```
 
-## Where each MAD topic is used
-| Topic | Where |
-|---|---|
-| Hello world / first layout, setContentView | every Activity's `onCreate` |
-| Views & ViewGroups | TextView, Button, EditText, Spinner, CheckBox, ImageView inside LinearLayout/ConstraintLayout etc. History rows are Views **created in Java** (`DocumentDetailActivity.showHistory`) |
-| LinearLayout (vertical + horizontal + weights) | `activity_add_edit_document.xml`, summary boxes in `activity_main.xml` |
-| RelativeLayout | root of `activity_main.xml` (FAB pinned bottom-end, list `layout_below`) |
-| ConstraintLayout | `activity_login.xml`, `activity_renewal.xml`, `item_document.xml` |
-| FrameLayout | list + empty-state stacked in `activity_main.xml` |
-| GridLayout | PIN keypad in `activity_login.xml` |
-| TableLayout | details table in `activity_document_detail.xml` |
-| ScrollView | form, detail, settings |
-| Activity lifecycle | `BaseActivity` logs every callback (Logcat tag **Lifecycle**) and implements auto-lock using onStart/onStop; `MainActivity.onResume` reloads data; `LoginActivity` starts/cancels its timer in onResume/onPause |
-| Data management in lifecycle | `onSaveInstanceState` in LoginActivity + AddEditDocumentActivity (rotation); `onPause` saves form **draft** to SharedPreferences (survives app being killed) |
-| Multiple activities | 6 Activities, all registered in `AndroidManifest.xml` |
-| Explicit intents + extras | List → Detail (`EXTRA_DOC_ID`), Detail → Edit / Renewal, Login → Main |
-| Implicit intents | Pick scan (`OpenDocument` = ACTION_OPEN_DOCUMENT), open scan (ACTION_VIEW), Share (ACTION_SEND + chooser), Add to calendar (ACTION_INSERT), open phone notification settings |
-| Intent filters | LAUNCHER (LoginActivity); **ACTION_SEND image/\*, application/pdf** → "Save to DocuCare" appears in Gallery's share sheet; BOOT_COMPLETED receiver |
-| SharedPreferences | `PrefsManager`: name, hashed PIN, failed attempts, lock time, settings, draft |
-| Extra: SQLite | `DocuCareDatabase` (5 tables, foreign keys, cascade delete) |
-| Extra: RecyclerView | document list, renewal checklist |
-| Extra: Notifications + AlarmManager + BroadcastReceiver | daily reminder check, notification opens the document |
-| Extra: runtime permission | POST_NOTIFICATIONS (Android 13+) via Activity Result API |
-| Extra: FileProvider | sharing / opening privately stored scans |
+## Documentation
 
-## Demo script (viva)
-1. Create PIN → add a CNIC expiring in ~20 days with "30 days before" reminder → status **Expiring Soon**.
-2. Settings → **Check reminders now** → notification appears → tap it → opens the document.
-3. Start renewal → tick items → progress bar → Complete → pick new expiry → status **Active**, history row added.
-4. Wrong PIN 3× → 30 s lock. Rotate on the form → dates stay. Press Home mid-form, kill app, reopen + → draft restored.
-5. Open Gallery → share a photo → **Save to DocuCare** → form opens with the scan attached.
-6. Logcat filter `Lifecycle` while rotating / pressing Home.
+- [Design patterns](docs/patterns.md) · [Specifications](docs/specifications.md) · [Error handling and logging](docs/error-handling.md) · [Concurrency](docs/concurrency.md)
+- [Test plan](docs/test-plan.md) · [Defect log](docs/defects.md) · [Coverage report](docs/coverage/index.html)
+- [Refactoring report](docs/refactoring-report.md) · [Quality reports](docs/quality/)
+- [User guide](docs/user-guide.md) · [Changelog](CHANGELOG.md)
