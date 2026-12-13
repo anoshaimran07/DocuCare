@@ -1,6 +1,7 @@
 plugins {
     id("com.android.application")
     id("pmd")
+    id("jacoco")
     id("com.github.spotbugs") version "6.0.26"
 }
 
@@ -13,7 +14,7 @@ android {
         minSdk = 24
         targetSdk = 35
         versionCode = 1
-        versionName = "1.0"
+        versionName = "1.0.0"
     }
 
     buildTypes {
@@ -25,7 +26,7 @@ android {
             )
         }
         debug {
-            // SQE: lets Gradle build a JaCoCo test-coverage report
+            // SQE/SCD: lets Gradle collect JaCoCo coverage while the unit tests run
             enableUnitTestCoverage = true
         }
     }
@@ -42,9 +43,30 @@ dependencies {
     implementation("androidx.constraintlayout:constraintlayout:2.2.1")
     implementation("androidx.recyclerview:recyclerview:1.4.0")
 
-    // SQE: JUnit for unit tests, and the real org.json library so JSON parsing can be tested on the laptop
+    // JUnit for unit tests, and the real org.json library so JSON parsing can be tested on the laptop
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
+}
+
+// ---------- JaCoCo: coverage of the core logic (model + util); GUI classes excluded ----------
+tasks.register<JacocoReport>("jacocoCoreReport") {
+    group = "verification"
+    description = "Line coverage of the core logic (model and util packages)."
+    dependsOn("testDebugUnitTest")
+    reports {
+        html.required.set(true)
+        xml.required.set(true)
+        html.outputLocation.set(file("$rootDir/docs/coverage"))
+    }
+    classDirectories.setFrom(
+        fileTree(layout.buildDirectory.dir("intermediates/javac/debug/compileDebugJavaWithJavac/classes")) {
+            include("com/docucare/app/model/**", "com/docucare/app/util/**")
+            // need Android (SharedPreferences / ContentResolver), checked manually instead
+            exclude("**/User.class", "**/FileUtils.class")
+        }
+    )
+    sourceDirectories.setFrom(files("src/main/java"))
+    executionData.setFrom(fileTree(layout.buildDirectory) { include("**/*.exec") })
 }
 
 // ---------- PMD (static analysis) ----------

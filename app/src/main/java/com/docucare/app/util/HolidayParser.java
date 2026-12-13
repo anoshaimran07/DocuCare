@@ -42,7 +42,11 @@ public final class HolidayParser {
             if (date < today) {
                 continue;
             }
-            JSONArray names = day.getJSONObject("hijri").getJSONArray("holidays");
+            JSONObject hijri = day.optJSONObject("hijri");
+            JSONArray names = hijri == null ? null : hijri.optJSONArray("holidays");
+            if (names == null) {
+                continue;                       // a day without a holiday list is simply skipped
+            }
             for (int j = 0; j < names.length(); j++) {
                 String name = names.getString(j).trim();
                 if (isMajor(name)) {

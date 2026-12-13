@@ -10,8 +10,17 @@ public class RequiredItem {
 
     public RequiredItem() { }
 
+    /**
+     * Creates a checklist item.
+     * Precondition: name is not null or blank.
+     *
+     * @throws IllegalArgumentException if the name is null or blank
+     */
     public RequiredItem(String name) {
-        this.name = name;
+        if (name == null || name.trim().isEmpty()) {                     // precondition
+            throw new IllegalArgumentException("A checklist item needs a name");
+        }
+        this.name = name.trim();
     }
 
     public void markCollected() {

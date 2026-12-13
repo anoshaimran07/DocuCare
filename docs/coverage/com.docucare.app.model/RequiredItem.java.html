@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RequiredItem.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">app</a> &gt; <a href="index.source.html" class="el_package">com.docucare.app.model</a> &gt; <span class="el_source">RequiredItem.java</span></div><h1>RequiredItem.java</h1><pre class="source lang-java linenums">package com.docucare.app.model;
+
+/** One line of the renewal checklist. */
+public class RequiredItem {
+
+    private long itemId;
+    private long renewalId;
+    private String name;
+    private boolean isCollected;
+
+<span class="nc" id="L11">    public RequiredItem() { }</span>
+
+    /**
+     * Creates a checklist item.
+     * Precondition: name is not null or blank.
+     *
+     * @throws IllegalArgumentException if the name is null or blank
+     */
+<span class="fc" id="L19">    public RequiredItem(String name) {</span>
+<span class="pc bpc" id="L20" title="1 of 4 branches missed.">        if (name == null || name.trim().isEmpty()) {                     // precondition</span>
+<span class="fc" id="L21">            throw new IllegalArgumentException(&quot;A checklist item needs a name&quot;);</span>
+        }
+<span class="fc" id="L23">        this.name = name.trim();</span>
+<span class="fc" id="L24">    }</span>
+
+    public void markCollected() {
+<span class="fc" id="L27">        isCollected = true;</span>
+<span class="fc" id="L28">    }</span>
+
+<span class="fc" id="L30">    public long getItemId() { return itemId; }</span>
+<span class="fc" id="L31">    public void setItemId(long itemId) { this.itemId = itemId; }</span>
+
+<span class="fc" id="L33">    public long getRenewalId() { return renewalId; }</span>
+<span class="fc" id="L34">    public void setRenewalId(long renewalId) { this.renewalId = renewalId; }</span>
+
+<span class="fc" id="L36">    public String getName() { return name; }</span>
+<span class="fc" id="L37">    public void setName(String name) { this.name = name; }</span>
+
+<span class="fc" id="L39">    public boolean isCollected() { return isCollected; }</span>
+<span class="fc" id="L40">    public void setCollected(boolean collected) { isCollected = collected; }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

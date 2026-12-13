@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DateUtils.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">app</a> &gt; <a href="index.source.html" class="el_package">com.docucare.app.util</a> &gt; <span class="el_source">DateUtils.java</span></div><h1>DateUtils.java</h1><pre class="source lang-java linenums">package com.docucare.app.util;
+
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Locale;
+
+/**
+ * Small helpers for dates.
+ * We store every date as a long (milliseconds since 1970) set to MIDNIGHT,
+ * because SQLite has no Date type and comparing two longs is easy.
+ */
+public final class DateUtils {
+
+    public static final long DAY_MS = 24L * 60 * 60 * 1000;
+    private static final String PATTERN = &quot;dd MMM yyyy&quot;;
+
+    private DateUtils() { }
+
+    /** Returns the same day but at 00:00:00. */
+    public static long startOfDay(long millis) {
+<span class="fc" id="L21">        Calendar c = Calendar.getInstance();</span>
+<span class="fc" id="L22">        c.setTimeInMillis(millis);</span>
+<span class="fc" id="L23">        c.set(Calendar.HOUR_OF_DAY, 0);</span>
+<span class="fc" id="L24">        c.set(Calendar.MINUTE, 0);</span>
+<span class="fc" id="L25">        c.set(Calendar.SECOND, 0);</span>
+<span class="fc" id="L26">        c.set(Calendar.MILLISECOND, 0);</span>
+<span class="fc" id="L27">        return c.getTimeInMillis();</span>
+    }
+
+    public static long today() {
+<span class="fc" id="L31">        return startOfDay(System.currentTimeMillis());</span>
+    }
+
+    public static long fromYmd(int year, int month, int day) {
+<span class="fc" id="L35">        Calendar c = Calendar.getInstance();</span>
+<span class="fc" id="L36">        c.set(year, month, day, 0, 0, 0);</span>
+<span class="fc" id="L37">        c.set(Calendar.MILLISECOND, 0);</span>
+<span class="fc" id="L38">        return c.getTimeInMillis();</span>
+    }
+
+    /** Whole days from 'from' to 'to'. Negative if 'to' is in the past. */
+    public static int daysBetween(long from, long to) {
+<span class="fc" id="L43">        long diff = startOfDay(to) - startOfDay(from);</span>
+<span class="fc" id="L44">        return (int) Math.round(diff / (double) DAY_MS);</span>
+    }
+
+    public static long addDays(long millis, int days) {
+<span class="fc" id="L48">        Calendar c = Calendar.getInstance();</span>
+<span class="fc" id="L49">        c.setTimeInMillis(millis);</span>
+<span class="fc" id="L50">        c.add(Calendar.DAY_OF_YEAR, days);</span>
+<span class="fc" id="L51">        return startOfDay(c.getTimeInMillis());</span>
+    }
+
+    public static String format(long millis) {
+<span class="fc bfc" id="L55" title="All 2 branches covered.">        if (millis &lt;= 0) return &quot;—&quot;;</span>
+<span class="fc" id="L56">        return new SimpleDateFormat(PATTERN, Locale.getDefault()).format(millis);</span>
+    }
+
+    /** &quot;in 12 days&quot;, &quot;today&quot;, &quot;3 days ago&quot; */
+    public static String relative(int daysLeft) {
+<span class="fc bfc" id="L61" title="All 2 branches covered.">        if (daysLeft == 0) return &quot;expires today&quot;;</span>
+<span class="fc bfc" id="L62" title="All 2 branches covered.">        if (daysLeft == 1) return &quot;expires tomorrow&quot;;</span>
+<span class="fc bfc" id="L63" title="All 2 branches covered.">        if (daysLeft &gt; 1) return daysLeft + &quot; days left&quot;;</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">        if (daysLeft == -1) return &quot;expired yesterday&quot;;</span>
+<span class="fc" id="L65">        return &quot;expired &quot; + (-daysLeft) + &quot; days ago&quot;;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

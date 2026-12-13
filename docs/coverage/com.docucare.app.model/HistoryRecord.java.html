@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>HistoryRecord.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">app</a> &gt; <a href="index.source.html" class="el_package">com.docucare.app.model</a> &gt; <span class="el_source">HistoryRecord.java</span></div><h1>HistoryRecord.java</h1><pre class="source lang-java linenums">package com.docucare.app.model;
+
+import com.docucare.app.util.DateUtils;
+
+/** FR10 — one past renewal. */
+<span class="fc" id="L6">public class HistoryRecord {</span>
+
+    private long recordId;
+    private long docId;
+    private long oldExpiryDate;
+    private long newExpiryDate;
+    private long renewedOn;
+
+    public String getDetails() {
+<span class="fc" id="L15">        return &quot;Renewed on &quot; + DateUtils.format(renewedOn)</span>
+<span class="fc" id="L16">                + &quot;\nExpiry: &quot; + DateUtils.format(oldExpiryDate)</span>
+<span class="fc" id="L17">                + &quot;  →  &quot; + DateUtils.format(newExpiryDate);</span>
+    }
+
+<span class="fc" id="L20">    public long getRecordId() { return recordId; }</span>
+<span class="fc" id="L21">    public void setRecordId(long recordId) { this.recordId = recordId; }</span>
+
+<span class="fc" id="L23">    public long getDocId() { return docId; }</span>
+<span class="fc" id="L24">    public void setDocId(long docId) { this.docId = docId; }</span>
+
+<span class="fc" id="L26">    public long getOldExpiryDate() { return oldExpiryDate; }</span>
+<span class="fc" id="L27">    public void setOldExpiryDate(long oldExpiryDate) { this.oldExpiryDate = oldExpiryDate; }</span>
+
+<span class="fc" id="L29">    public long getNewExpiryDate() { return newExpiryDate; }</span>
+<span class="fc" id="L30">    public void setNewExpiryDate(long newExpiryDate) { this.newExpiryDate = newExpiryDate; }</span>
+
+<span class="fc" id="L32">    public long getRenewedOn() { return renewedOn; }</span>
+<span class="fc" id="L33">    public void setRenewedOn(long renewedOn) { this.renewedOn = renewedOn; }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>
